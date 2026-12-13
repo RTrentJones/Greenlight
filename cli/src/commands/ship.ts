@@ -118,8 +118,8 @@ export async function shipCommand(args: string[]): Promise<number> {
   const adapter = createAdapter(entry.target, { domain: config.domain, name: entry.name });
   const toolDir = resolve(process.cwd(), entry.dir ?? '.');
 
-  // The identity this ship gates: explicit flag, else the commit being built (CI's GITHUB_SHA,
-  // else local HEAD). Unlike standalone `verify`, defaulting is CORRECT here — ship builds and
+  // The identity this ship gates: explicit flag, else the commit being built (the checked-out
+  // HEAD, else CI's GITHUB_SHA). Unlike standalone `verify`, defaulting is CORRECT here — ship builds and
   // deploys this very commit, so it is by construction the sha the verify must see.
   const gitSha = parsed.values['--expect-sha'] ?? buildSha(toolDir);
 

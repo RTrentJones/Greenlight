@@ -65,20 +65,28 @@ function run(cmd: string, args: string[], cwd: string, extraEnv?: Record<string,
   execFileSync(cmd, args, { cwd, stdio: 'inherit', env: { ...process.env, ...extraEnv } });
 }
 
-/** The commit being deployed (E3 artifact identity): CI's GITHUB_SHA, else the local HEAD.
+/** The commit being deployed (E3 artifact identity): the checked-out HEAD, else CI's GITHUB_SHA.
  * Injected into builds as GREENLIGHT_SHA so a tool can expose it at `/__version` and verify
- * can assert "this URL serves the artifact I'm gating". Best-effort — undefined outside git. */
+ * can assert "this URL serves the artifact I'm gating". Best-effort — undefined outside git.
+ *
+ * HEAD comes first because GITHUB_SHA names the commit the workflow was triggered on, which is not
+ * always the commit in the working tree: a promote workflow dispatched on `main` fast-forwards
+ * main, checks out the promoted commit and builds that, while GITHUB_SHA still names main's old
+ * tip. Stamping GITHUB_SHA there labels the new build with the old commit, the sha gate fails, and
+ * the ship rolls back after main has moved. GITHUB_SHA remains the fallback for a build with no
+ * git checkout (an exported tarball, a container without .git). */
 export function buildSha(cwd: string): string | undefined {
-  if (process.env.GITHUB_SHA) return process.env.GITHUB_SHA;
   try {
-    return execFileSync('git', ['rev-parse', 'HEAD'], {
+    const head = execFileSync('git', ['rev-parse', 'HEAD'], {
       cwd,
       encoding: 'utf8',
       stdio: ['ignore', 'pipe', 'ignore'],
     }).trim();
+    if (head) return head;
   } catch {
-    return undefined;
+    // not a git checkout — fall through to CI's value
   }
+  return process.env.GITHUB_SHA || undefined;
 }
 
 /** Best-effort: the currently-live Workers version id for this env — captured BEFORE a deploy so
