@@ -2,15 +2,6 @@
 
 ## Unreleased
 
-### Fixed
-
-- **A build is stamped with the commit that was built, not the commit the workflow started on.**
-  `buildSha()` returned `GITHUB_SHA` ahead of the checked-out HEAD. A promote workflow dispatched on
-  `main` fast-forwards main, checks out the promoted commit and builds it, while `GITHUB_SHA` still
-  names main's previous tip, so `/__version` reported the old commit, the sha gate failed and the
-  ship rolled back after main had already moved. HEAD now wins and `GITHUB_SHA` is the fallback
-  for a build with no git checkout.
-
 ## v0.11.0
 
 Release authority, and the first, experimental release of the wiki, bench and gate. Nothing an
@@ -62,6 +53,15 @@ Two skill changes accepted by that gate ship in this release:
   user requests to the database each day", per its project-pausing docs), so two or three queries a
   week was never enough. Six a day is. OCI targets in the same Worker are now probed, and
   remediated when down, on the same 4-hour cadence.
+
+### Fixed
+
+- **A build is stamped with the commit that was built, not the commit the workflow started on.**
+  `buildSha()` returned `GITHUB_SHA` ahead of the checked-out HEAD. A promote workflow dispatched on
+  `main` fast-forwards main, checks out the promoted commit and builds it, while `GITHUB_SHA` still
+  names main's previous tip, so `/__version` reported the old commit, the sha gate failed and the
+  ship rolled back after main had already moved. HEAD now wins and `GITHUB_SHA` is the fallback
+  for a build with no git checkout.
 
 ## v0.10.1
 
