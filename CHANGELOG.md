@@ -54,6 +54,15 @@ Two skill changes accepted by that gate ship in this release:
   week was never enough. Six a day is. OCI targets in the same Worker are now probed, and
   remediated when down, on the same 4-hour cadence.
 
+### Fixed
+
+- **A build is stamped with the commit that was built, not the commit the workflow started on.**
+  `buildSha()` returned `GITHUB_SHA` ahead of the checked-out HEAD. A promote workflow dispatched on
+  `main` fast-forwards main, checks out the promoted commit and builds it, while `GITHUB_SHA` still
+  names main's previous tip, so `/__version` reported the old commit, the sha gate failed and the
+  ship rolled back after main had already moved. HEAD now wins and `GITHUB_SHA` is the fallback
+  for a build with no git checkout.
+
 ## v0.10.1
 
 The keepalive-reaches-Postgres-again patch.
